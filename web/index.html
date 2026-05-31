@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Qwen3 TTS 控制台</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="topbar">
+        <div>
+          <h1>Qwen3 TTS 控制台</h1>
+          <p id="serviceUrl">http://127.0.0.1:8000</p>
+        </div>
+        <div class="statusBox" aria-live="polite">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">检查中</span>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <form id="serviceForm" class="panel servicePanel">
+          <div class="panelHead">
+            <h2>服务</h2>
+            <div class="actions">
+              <button id="startBtn" class="primary" type="submit">启动</button>
+              <button id="restartBtn" type="button">重启</button>
+              <button id="stopBtn" class="danger" type="button">关闭</button>
+            </div>
+          </div>
+
+          <div class="grid two">
+            <label>
+              <span>API Key</span>
+              <input id="apiKey" name="api_key" type="password" autocomplete="off" placeholder="sk-..." />
+            </label>
+            <label>
+              <span>模型</span>
+              <input id="model" name="model" value="qwen3-tts-instruct-flash" />
+            </label>
+            <label>
+              <span>主机</span>
+              <input id="host" name="host" value="127.0.0.1" />
+            </label>
+            <label>
+              <span>端口</span>
+              <input id="port" name="port" type="number" min="1" max="65535" value="8000" />
+            </label>
+            <label>
+              <span>地域</span>
+              <select id="region" name="region">
+                <option value="cn">中国内地</option>
+                <option value="intl">国际 / 新加坡</option>
+              </select>
+            </label>
+            <label>
+              <span>自定义地址</span>
+              <input id="baseUrl" name="base_url" placeholder="https://dashscope.aliyuncs.com/api/v1" />
+            </label>
+          </div>
+          <p id="serviceVersion" class="serviceVersion">后台版本：未启动</p>
+        </form>
+
+        <form id="ttsForm" class="panel ttsPanel">
+          <div class="panelHead">
+            <h2>合成</h2>
+            <div class="actions">
+              <button id="jsonBtn" type="button">生成 URL</button>
+              <button id="audioBtn" class="primary" type="submit">生成音频</button>
+            </div>
+          </div>
+
+          <label class="wide">
+            <span>文本</span>
+            <textarea id="text" name="text" rows="6">欢迎使用本地语音合成服务。</textarea>
+          </label>
+
+          <div class="grid three">
+            <label>
+              <span>音色</span>
+              <input id="voiceSearch" type="search" placeholder="搜索角色、音色名、描述" />
+              <select id="voice" name="voice"></select>
+            </label>
+            <label id="customVoiceWrap" class="hidden">
+              <span>自定义音色</span>
+              <input id="customVoice" name="custom_voice" placeholder="voice id" />
+            </label>
+            <label>
+              <span>语言</span>
+              <select id="languageType" name="language_type">
+                <option>Auto</option>
+                <option>Chinese</option>
+                <option>English</option>
+                <option>German</option>
+                <option>Italian</option>
+                <option>Portuguese</option>
+                <option>Spanish</option>
+                <option>Japanese</option>
+                <option>Korean</option>
+                <option>French</option>
+                <option>Russian</option>
+              </select>
+            </label>
+            <label>
+              <span>返回</span>
+              <select id="audioFormat" name="audio_format">
+                <option value="url">URL</option>
+                <option value="base64">Base64</option>
+              </select>
+            </label>
+            <label>
+              <span>单价（元/万字符）</span>
+              <input id="unitPrice" name="unit_price_cny_per_10k" type="number" step="0.000001" min="0" value="0.8" />
+            </label>
+            <label>
+              <span>单段上限</span>
+              <input id="maxSegmentChars" name="max_segment_chars" type="number" min="1" max="600" value="600" />
+            </label>
+          </div>
+          <div id="voiceInfo" class="voiceInfo"></div>
+
+          <label class="wide">
+            <span>指令</span>
+            <textarea id="instructions" name="instructions" rows="4" placeholder="例如：语速自然，情绪温暖，适合产品演示。"></textarea>
+          </label>
+
+          <div class="switchRow">
+            <label class="switch">
+              <input id="optimizeInstructions" type="checkbox" checked />
+              <span>优化指令</span>
+            </label>
+            <label class="switch">
+              <input id="download" type="checkbox" />
+              <span>JSON 带音频</span>
+            </label>
+            <label class="switch">
+              <input id="stream" type="checkbox" />
+              <span>流式</span>
+            </label>
+          </div>
+
+          <div class="grid two">
+            <label>
+              <span>额外 input</span>
+              <textarea id="extraInput" rows="5" placeholder='{"speed": 1.0}'></textarea>
+            </label>
+            <label>
+              <span>额外顶层参数</span>
+              <textarea id="extraPayload" rows="5" placeholder='{"parameters": {}}'></textarea>
+            </label>
+          </div>
+        </form>
+
+        <section class="panel usagePanel">
+          <div class="panelHead">
+            <h2>费用与用量</h2>
+            <div class="actions">
+              <a class="linkButton" href="https://expenses.console.aliyun.com/" target="_blank" rel="noreferrer">打开余额页</a>
+              <button id="resetUsageBtn" type="button">清零累计</button>
+            </div>
+          </div>
+          <div class="balanceRow">
+            <label>
+              <span>阿里云可用额度（手动填写）</span>
+              <input id="aliyunBalance" type="number" min="0" step="0.01" placeholder="登录阿里云后查看并填入" />
+            </label>
+            <a class="textLink" href="https://www.alibabacloud.com/help/zh/user-center/fund-account-overview" target="_blank" rel="noreferrer">资金账户说明</a>
+          </div>
+          <div class="metricGrid">
+            <div class="metric">
+              <span>阿里云可用额度</span>
+              <strong id="displayBalance">未填写</strong>
+            </div>
+            <div class="metric">
+              <span>预估剩余额度</span>
+              <strong id="remainingBalance">未填写</strong>
+            </div>
+            <div class="metric">
+              <span>本次计费字符</span>
+              <strong id="currentChars">0</strong>
+            </div>
+            <div class="metric">
+              <span>预估分段</span>
+              <strong id="currentSegments">1</strong>
+            </div>
+            <div class="metric">
+              <span>本次预估费用</span>
+              <strong id="currentCost">¥0.000000</strong>
+            </div>
+            <div class="metric">
+              <span>累计请求</span>
+              <strong id="totalRequests">0</strong>
+            </div>
+            <div class="metric">
+              <span>累计计费字符</span>
+              <strong id="totalChars">0</strong>
+            </div>
+            <div class="metric">
+              <span>累计费用</span>
+              <strong id="totalCost">¥0.000000</strong>
+            </div>
+          </div>
+          <dl class="usageDetails">
+            <div>
+              <dt>余额入口</dt>
+              <dd>登录阿里云后，在费用与成本控制台进入“账户 > 资金账户”，可查看可用额度、现金余额和收支明细。</dd>
+            </div>
+            <div>
+              <dt>计费规则</dt>
+              <dd>按输入文本字符数计费，输出不计费；汉字按 2 个字符计，其他字符按 1 个字符计。</dd>
+            </div>
+            <div>
+              <dt>免费额度</dt>
+              <dd>中国内地部署通常有 1 万字符免费额度，具体以阿里云百炼账号为准。</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="panel resultPanel">
+          <div class="panelHead">
+            <h2>结果</h2>
+            <button id="refreshBtn" type="button">刷新状态</button>
+          </div>
+          <audio id="player" controls></audio>
+          <pre id="output">{}</pre>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
